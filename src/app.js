@@ -1,8 +1,16 @@
 import express from 'express';
+// Ajuste o nome do arquivo caso seja chamadoController.js (no singular)
+import {
+  listar,
+  buscarPorId,
+  criar,
+  atualizar,
+  excluir,
+} from './controllers/chamadosController.js';
 
 const app = express();
 
-// Permite receber JSON no corpo das requisições (usaremos no próximo encontro)
+// Permite receber JSON no corpo das requisições
 app.use(express.json());
 
 // Rota de saúde: usada por serviços de nuvem para saber se a API está viva
@@ -14,39 +22,16 @@ app.get('/health', (req, res) => {
 app.get('/', (req, res) => {
   res.json({
     nome: 'API do meu projeto',
-    versao: '0.1.0',
-    rotas: ['GET /health'],
+    versao: '0.2.0',
+    rotas: ['GET /health', 'CRUD /api/chamados'],
   });
 });
 
-// Dados em memória (no encontro 4 vão para o PostgreSQL)
-
-
-
-
-
-
-// Detalhe: :id é um parâmetro, chega em req.params.id (como TEXTO)
-app.get('/api/chamados/:id', (req, res) => {
-  const id = Number(req.params.id);              // "2" vira 2
-  const chamado = chamados.find((c) => c.id === id);
-  if (!chamado) {
-    return res.status(404).json({ erro: 'Chamado não encontrado' });  // return encerra aqui
-  }
-  res.json(chamado);
-});
-
-app.get('/api/usuarios', (req, res) => {
-  res.json(usuarios);
-});
-
-app.get('/api/categorias', (req, res) => {
-  res.json(categorias);
-});
-
-// Lista
-app.get('/api/chamados', (req, res) => {
-  res.json(chamados);
-});
+// Rotas de Chamados (agora usando o controller com Prisma)
+app.get('/api/chamados', listar);
+app.get('/api/chamados/:id', buscarPorId);
+app.post('/api/chamados', criar);
+app.put('/api/chamados/:id', atualizar);
+app.delete('/api/chamados/:id', excluir);
 
 export default app;
