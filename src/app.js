@@ -1,6 +1,10 @@
+// app.js: monta a aplicação Express (middlewares e rotas).
 import express from 'express';
 import { ErroApi } from './erros.js';
 import categoriasRoutes from './routes/categoriasRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+
+
 // Ajuste o nome do arquivo caso seja chamadoController.js (no singular)
 import {
   listar,
@@ -15,13 +19,12 @@ const app = express();
 // Permite receber JSON no corpo das requisições
 app.use(express.json());
 app.use('/api/categorias', categoriasRoutes);
+app.use('/api/auth', authRoutes);
 
-// Rota de saúde: usada por serviços de nuvem para saber se a API está viva
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', horario: new Date().toISOString() });
 });
 
-// Rota raiz: apresenta a API
 app.get('/', (req, res) => {
   res.json({
     nome: 'API do meu projeto',
