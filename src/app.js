@@ -1,25 +1,17 @@
 // app.js: monta a aplicação Express (middlewares e rotas).
 import express from 'express';
-import { ErroApi } from './erros.js';
-import categoriasRoutes from './routes/categoriasRoutes.js';
+import cors from 'cors';
 import authRoutes from './routes/authRoutes.js';
-
-
-// Ajuste o nome do arquivo caso seja chamadoController.js (no singular)
-import {
-  listar,
-  buscarPorId,
-  criar,
-  atualizar,
-  excluir,
-} from './controllers/chamadosController.js';
+import categoriasRoutes from './routes/categoriasRoutes.js';
+import chamadosRoutes from './routes/chamadosRoutes.js';
+import { ErroApi } from './erros.js';
 
 const app = express();
 
-// Permite receber JSON no corpo das requisições
+// Libera o front-end (outro endereço) para chamar a API
+app.use(cors());
+// Permite receber JSON no corpo das requisições (req.body)
 app.use(express.json());
-app.use('/api/categorias', categoriasRoutes);
-app.use('/api/auth', authRoutes);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', horario: new Date().toISOString() });
@@ -27,18 +19,31 @@ app.get('/health', (req, res) => {
 
 app.get('/', (req, res) => {
   res.json({
-    nome: 'API do meu projeto',
-    versao: '0.2.0',
-    rotas: ['GET /health', 'CRUD /api/chamados'],
+    nome: 'API Help Desk Corporativo',
+    versao: '1.0.0',
+    rotas: [
+      'POST /api/auth/cadastro',
+      'POST /api/auth/login',
+      'GET /api/auth/me',
+      'GET /api/categorias',
+      'POST /api/categorias',
+      'GET /api/chamados',
+      'GET /api/chamados/:id',
+      'POST /api/chamados',
+      'PUT /api/chamados/:id',
+      'DELETE /api/chamados/:id',
+    ],
   });
 });
 
-// Rotas de Chamados (agora usando o controller com Prisma)
-app.get('/api/chamados', listar);
-app.get('/api/chamados/:id', buscarPorId);
-app.post('/api/chamados', criar);
-app.put('/api/chamados/:id', atualizar);
-app.delete('/api/chamados/:id', excluir);
+app.use('/api/auth', authRoutes);
+app.use('/api/categorias', categoriasRoutes);
+app.use('/api/chamados', chamadosRoutes);
+
+// Rota que não existe: 404 no mesmo formato dos outros erros
+app.use((req, res) => {
+  res.status(404).json({ erro: `Rota ${req.method} ${req.path} não existe` });
+});
 
 // Tratamento de erros: sempre o último app.use. Todo erro sai no mesmo formato.
 app.use((erro, req, res, next) => {
