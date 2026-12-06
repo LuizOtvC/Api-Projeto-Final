@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../lib/prisma.js';
 import { ErroApi } from '../erros.js';
+import { validarSenha } from '../utils/validarSenha.js';
 
 // dados do usuário que podem sair na resposta (nunca o senhaHash)
 const publico = { id: true, nome: true, email: true, criadoEm: true };
@@ -13,12 +14,12 @@ export async function cadastrar(req, res) {
   const erros = [];
   if (typeof nome !== 'string' || nome.length < 4 || nome.trim() === '') erros.push('nome é obrigatório no minimo 4 caracteres');
   if (typeof email !== 'string' || email.length < 6 || !email.includes('@')) erros.push('email é obrigatório e precisa ser um e-mail válido');
-  if (typeof senha !== 'string' || senha.length < 6) erros.push('senha é obrigatória e precisa ter pelo menos 6 caracteres');
+  erros.push(...validarSenha(senha));
   if (erros.length > 0) {
     throw new ErroApi(400, 'Dados inválidos', erros);
   }
   // guarda só o "hash" da senha: não dá para voltar à senha original
-  const senhaHash = await bcrypt.hash(senha, 10);
+  const senhaHash = await bcrypt.hash(senha, 12);
   // e-mail repetido: o banco recusa (@unique) e o app.js responde 409
   const usuario = await prisma.usuario.create({
     data: { nome: nome.trim(), email: email.trim().toLowerCase(), senhaHash },
